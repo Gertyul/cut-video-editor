@@ -4,50 +4,52 @@
 
 # Cut
 
-**Простой и красивый видеоредактор для Windows**
+**A simple, good-looking video editor for Windows**
 
-[⬇ Скачать для Windows](https://github.com/Gertyul/cut-video-editor/releases/latest)
+**English** · [Українська](README.uk.md) · [Русский](README.ru.md)
+
+[⬇ Download for Windows](https://github.com/Gertyul/cut-video-editor/releases/latest)
 
 </div>
 
-## Что умеет
+## Features
 
-- **Открыть видео** с компьютера или по ссылке — YouTube, TikTok, VK и сотни других сайтов
-- **Обрезать** начало и конец, **вырезать куски** из середины
-- **Текст** на видео: шрифты, цвета, обводка, плашка
-- **Картинки** поверх видео: своя библиотека, добавление из интернета или с компьютера
-- **Музыка**: своя библиотека, громкость, плавное начало и затухание
-- **Зум**, скорость от 0.25× до 3×, яркость, контраст, насыщенность
-- **Автосохранение** — закрыл программу, открыл то же видео, и все правки на месте
-- Русский, English, Українська · тёмная, светлая и фиолетовая темы
-- **Сама обновляется**, когда выходит новая версия
+- **Open a video** from your computer or from a link — YouTube, TikTok and hundreds of other sites
+- **Trim** the start and end, **cut out** parts from the middle
+- **Text** on the video: fonts, colors, outline, background box
+- **Images** on top of the video: your own library, add from the internet or from your PC
+- **Music**: your own library, volume, fade in and fade out
+- **Zoom**, speed from 0.25× to 3×, brightness, contrast, saturation
+- **Autosave** — close the app, open the same video again, and all your edits are still there
+- English, Українська, Русский · dark, light and purple themes
+- **Updates itself** when a new version comes out
 
-## Установка
+## Install
 
-1. Скачай `Cut-Setup-….exe` со страницы [последнего релиза](https://github.com/Gertyul/cut-video-editor/releases/latest).
-2. Запусти его — Cut установится и появится на рабочем столе.
+1. Download `Cut-Setup-….exe` from the [latest release](https://github.com/Gertyul/cut-video-editor/releases/latest).
+2. Run it — Cut installs and appears on your desktop.
 
-> Windows может показать окно «Система Windows защитила ваш компьютер» — у программы нет платной цифровой подписи.
-> Нажми **«Подробнее» → «Выполнить в любом случае»**. Это нужно только один раз.
+> Windows may show “Windows protected your PC” because the app has no paid code-signing certificate.
+> Click **More info → Run anyway**. You only need to do this once.
 
-Обновления приходят сами: Cut проверяет их при запуске, скачивает в фоне и предлагает перезапуститься.
+Updates arrive on their own: Cut checks for them on start, downloads in the background and offers to restart.
 
-## Для разработчика
+## For developers
 
 ```powershell
-npm install        # зависимости (ffmpeg и yt-dlp скачаются сами)
-npm start          # запустить из исходников
-npm run dist       # собрать установщик локально в папку release
+npm install        # dependencies (ffmpeg and yt-dlp are downloaded automatically)
+npm start          # run from source
+npm run dist       # build the installer locally into the release folder
 ```
 
-### Выпустить новую версию
+### Release a new version
 
 ```powershell
 npm run release
 ```
 
-Команда поднимает версию (1.0.0 → 1.0.1), создаёт тег и отправляет его на GitHub.
-GitHub Actions сам собирает установщик и публикует релиз, а у всех пользователей Cut обновится автоматически.
-Для крупного обновления — `npm run release:minor` (1.0.x → 1.1.0).
+This bumps the version (1.0.0 → 1.0.1), creates a tag and pushes it to GitHub.
+GitHub Actions builds the installer and publishes the release, and every installed copy of Cut updates automatically.
+For a bigger update use `npm run release:minor` (1.0.x → 1.1.0).
 
-Сделано на Electron, видео обрабатывает FFmpeg, скачивание по ссылкам — yt-dlp.
+Built with Electron. Video processing by FFmpeg, downloads from links by yt-dlp.
