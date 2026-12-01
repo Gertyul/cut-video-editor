@@ -1,0 +1,74 @@
+{
+  "name": "cut-editor",
+  "productName": "Cut",
+  "version": "1.0.0",
+  "description": "Простой и красивый видеоредактор: обрезка, вырезка кусков, текст, картинки, музыка",
+  "author": "Gertyul",
+  "license": "MIT",
+  "main": "main.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Gertyul/cut-video-editor.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "icon": "node gen-icon.js",
+    "dist": "electron-builder --win --publish never",
+    "release": "npm version patch && git push --follow-tags",
+    "release:minor": "npm version minor && git push --follow-tags"
+  },
+  "build": {
+    "appId": "app.cut.editor",
+    "productName": "Cut",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "i18n.js",
+      "icon.png",
+      "icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico",
+      "artifactName": "Cut-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Cut",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Gertyul",
+        "repo": "cut-video-editor",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "ffmpeg-static": "^5.2.0",
+    "youtube-dl-exec": "^3.0.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^26.18.0"
+  }
+}
