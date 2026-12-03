@@ -27,7 +27,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           YOUTUBE_DL_SKIP_PYTHON_CHECK: '1'
 
-      - name: Build installer and publish release
-        run: npx electron-builder --win --publish always
+      - name: Build installer
+        run: npx electron-builder --win --publish never
+
+      # Релиз создаётся одной командой сразу со всеми файлами,
+      # чтобы на один тег не появилось два релиза.
+      - name: Publish release
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $files = Get-ChildItem release -File |
+            Where-Object { $_.Name -match '^Cut-Setup-[\d.]+\.exe(\.blockmap)?$' -or $_.Name -eq 'latest.yml' } |
+            ForEach-Object { $_.FullName }
+          if ($files.Count -ne 3) { throw "Expected installer, blockmap and latest.yml, got: $($files -join ', ')" }
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          gh release create $env:GITHUB_REF_NAME @files --title "Cut $version" --notes-file .github/release-notes.md --verify-tag
