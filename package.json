@@ -1,7 +1,7 @@
 {
   "name": "cut-editor",
   "productName": "Cut",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Простой и красивый видеоредактор: обрезка, вырезка кусков, текст, картинки, музыка",
   "author": "Gertyul",
   "license": "MIT",
