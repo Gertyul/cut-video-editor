@@ -687,7 +687,7 @@ ipcMain.handle('set-lang', (e, l) => { if (M[l]) lang = l; return true; });
 ipcMain.handle('set-theme', (e, bg, fg) => {
   if (!win || !/^#[0-9a-f]{3,8}$/i.test(bg) || !/^#[0-9a-f]{3,8}$/i.test(fg)) return false;
   win.setBackgroundColor(bg);
-  try { win.setTitleBarOverlay({ color: bg, symbolColor: fg, height: 52 }); } catch {}
+  try { win.setTitleBarOverlay({ color: bg, symbolColor: fg, height: 44 }); } catch {}
   return true;
 });
 
@@ -699,10 +699,10 @@ function argFile(argv) {
 function createWindow() {
   win = new BrowserWindow({
     width: 1320, height: 840, minWidth: 960, minHeight: 620,
-    backgroundColor: '#0b0b10', title: 'Cut', show: false,
+    backgroundColor: '#0d0f13', title: 'Cut', show: false,
     icon: path.join(__dirname, 'icon.png'),
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#0b0b10', symbolColor: '#c9cad6', height: 52 },
+    titleBarOverlay: { color: '#15181e', symbolColor: '#c3c7d1', height: 44 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false },
   });
   win.setMenu(null);
@@ -774,7 +774,7 @@ function selfTest(dir) {
     let x0 = await js('S.overlays[0].x'); [hx, hy] = await ctr('#selbox');
     await mouse(hx, hy, hx - 120, hy + 40);
     log(`mouse move: x ${x0.toFixed(3)} -> ${(await js('S.overlays[0].x')).toFixed(3)}`);
-    const b0 = await js('S.overlays[0].b'); [hx, hy] = await ctr('#lane .lrow:first-child .le.b');
+    const b0 = await js('S.overlays[0].b'); [hx, hy] = await ctr('#lane .trow:first-child .le.b');
     await mouse(hx, hy, hx - 60, hy);
     log(`lane edge: b ${b0.toFixed(2)} -> ${(await js('S.overlays[0].b')).toFixed(2)}`);
     const tr = await js(`(()=>{const r=document.querySelector('#track').getBoundingClientRect();return [r.x,r.y+r.height/2,r.width]})()`);
@@ -798,7 +798,7 @@ function selfTest(dir) {
     log('music lib: ' + await js(`api.musicAddPaths([${JSON.stringify(path.join(dir, 'music.mp3'))}]).then(r=>{MUS=r.items;renderMusic();return r.items.length+' dur='+(r.items[0]&&r.items[0].dur)+' err='+JSON.stringify(r.errors||r.error)})`));
     await js(`seek(1.5);placeMusic(MUS[0])`); await wait(400);
     log('music on video: ' + await js('JSON.stringify(S.audios.map(m=>[+m.a.toFixed(2),+m.b.toFixed(2),m.off,m.fadeOut]))'));
-    const off0 = await js('S.audios[0].off'); [hx, hy] = await ctr('#lane .lrow:last-child .le.a');
+    const off0 = await js('S.audios[0].off'); [hx, hy] = await ctr('#lane .trow:last-child .le.a');
     await mouse(hx, hy, hx + 50, hy);
     log(`music left edge: off ${off0} -> ${(await js('S.audios[0].off')).toFixed(2)}, a=${(await js('S.audios[0].a')).toFixed(2)}`);
     await js(`switchTab('music')`); await wait(400); await shot('10-music.png'); await js(`switchTab('edit')`);

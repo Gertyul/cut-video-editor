@@ -1,6 +1,7 @@
 // Переводы интерфейса: ru — русский, en — английский, uk — украинский
 window.I18N = {
   ru: {
+    trackVideo: 'Видео', trackImage: 'Картинка', tlIn: 'Начало здесь', tlOut: 'Конец здесь', openFileSub: 'MP4, MOV, MKV, AVI и другие форматы', pasteLinkSub: 'YouTube, TikTok, VK и сотни других сайтов',
     updateBtn: 'Обновить', updateRestart: 'Перезапустить и обновить', updateReady: 'Вышла новая версия Cut {v} — она уже скачана.', version: 'Cut, версия {v}',
     legMusic: 'музыка',
     musicUrlText: 'YouTube, SoundCloud, VK, прямая ссылка на mp3 и сотни других сайтов — скачается только звук и останется в «Моей музыке».',
@@ -100,6 +101,7 @@ window.I18N = {
   },
 
   en: {
+    trackVideo: 'Video', trackImage: 'Image', tlIn: 'Set start', tlOut: 'Set end', openFileSub: 'MP4, MOV, MKV, AVI and other formats', pasteLinkSub: 'YouTube, TikTok and hundreds of other sites',
     updateBtn: 'Update', updateRestart: 'Restart & update', updateReady: 'Cut {v} is out and already downloaded.', version: 'Cut, version {v}',
     legMusic: 'music',
     musicUrlText: 'YouTube, SoundCloud, direct mp3 links and hundreds of other sites — only the sound is downloaded and kept in My music.',
@@ -199,6 +201,7 @@ window.I18N = {
   },
 
   uk: {
+    trackVideo: 'Відео', trackImage: 'Картинка', tlIn: 'Початок тут', tlOut: 'Кінець тут', openFileSub: 'MP4, MOV, MKV, AVI та інші формати', pasteLinkSub: 'YouTube, TikTok і сотні інших сайтів',
     updateBtn: 'Оновити', updateRestart: 'Перезапустити й оновити', updateReady: 'Вийшла нова версія Cut {v} — її вже завантажено.', version: 'Cut, версія {v}',
     legMusic: 'музика',
     musicUrlText: 'YouTube, SoundCloud, пряме посилання на mp3 і сотні інших сайтів — завантажиться тільки звук і залишиться в «Моїй музиці».',
