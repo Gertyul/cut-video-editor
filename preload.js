@@ -37,4 +37,5 @@ contextBridge.exposeInMainWorld('api', {
   updateState: () => ipcRenderer.invoke('update-state'),
   updateInstall: () => ipcRenderer.invoke('update-install'),
   appVersion: () => ipcRenderer.invoke('app-version'),
+  waveform: f => ipcRenderer.invoke('waveform', f),
 });

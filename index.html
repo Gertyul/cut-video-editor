@@ -140,6 +140,29 @@ body:not(.has-video) #app{visibility:hidden}
 .zoom-badge{position:absolute;top:10px;left:10px;padding:3px 8px;border-radius:5px;background:rgba(0,0,0,.65);color:#fff;font:600 11.5px var(--mono);display:none;pointer-events:none}
 .zoom-badge.show{display:block}
 
+/* во весь экран */
+.stage-wrap:fullscreen{border:0;border-radius:0;background:#000}
+.stage-wrap:fullscreen .controls{position:absolute;left:0;right:0;bottom:0;height:64px;padding:0 18px;border:0;background:linear-gradient(transparent,rgba(0,0,0,.8));transition:opacity .25s;z-index:5}
+.stage-wrap:fullscreen .tc b{color:#fff}
+.stage-wrap:fullscreen .tc span{color:rgba(255,255,255,.6)}
+.stage-wrap:fullscreen .icon-btn{color:rgba(255,255,255,.8)}
+.stage-wrap:fullscreen .icon-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+.stage-wrap.idle .controls{opacity:0}
+.stage-wrap.idle,.stage-wrap.idle *{cursor:none!important}
+
+/* дорожка «Звук видео» */
+:root,[data-theme="dark"]{--wave:#2fc7a8}
+[data-theme="light"]{--wave:#0f9f86}
+[data-theme="purple"]{--wave:#3fd1b4}
+.audio-row .tarea{padding:0 0 5px}
+.atrack{position:relative;height:44px;border-radius:4px;background:var(--panel2);overflow:hidden;cursor:text;touch-action:none}
+#wave{position:absolute;inset:0;width:100%;height:100%}
+.atrack .noaud{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;color:var(--dim)}
+.mute{position:absolute;top:0;bottom:0;z-index:2;background:repeating-linear-gradient(-45deg,rgba(0,0,0,.6) 0 6px,rgba(0,0,0,.4) 6px 12px);border-left:1.5px solid var(--cut);border-right:1.5px solid var(--cut)}
+.mute .mm{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:1px 6px;border-radius:3px;background:var(--cut);color:#fff;font:700 10px var(--mono);white-space:nowrap;cursor:pointer}
+.mute .mm:hover{filter:brightness(1.15)}
+.arange{background:rgba(47,199,168,.28)}
+
 /* панель управления плеером */
 .controls{height:50px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:0 10px;border-top:1px solid var(--line)}
 .ctl-l,.ctl-r{display:flex;align-items:center;gap:2px;min-width:0}
@@ -261,15 +284,24 @@ textarea.txt-in:focus{border-color:var(--a1);box-shadow:0 0 0 2px var(--accent-s
 .selbox .h.n{top:-5px}.selbox .h.s{bottom:-5px}
 .selbox .h.e,.selbox .h.w{top:50%;width:8px;height:22px;margin-top:-11px;border-radius:3px;cursor:ew-resize}
 .selbox .h.e{right:-5px}.selbox .h.w{left:-5px}
-.selbox .x{position:absolute;left:50%;top:-32px;transform:translateX(-50%);width:24px;height:24px;border-radius:5px;background:var(--cut);color:#fff;font-size:14px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.selbox .h.rot{left:50%;top:-34px;margin-left:-9px;width:18px;height:18px;border-radius:50%;cursor:grab;display:grid;place-items:center;color:var(--a1)}
+.selbox .h.rot svg{width:11px;height:11px;pointer-events:none}
+.selbox .rline{position:absolute;left:50%;top:-18px;width:1.5px;height:18px;margin-left:-.75px;background:#fff;pointer-events:none}
+.selbox[data-angle]::after{content:attr(data-angle);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:3px 8px;border-radius:4px;background:rgba(0,0,0,.75);color:#fff;font:600 12px var(--mono);pointer-events:none}
+.selbox .x{position:absolute;right:-34px;top:-34px;width:24px;height:24px;border-radius:5px;background:var(--cut);color:#fff;font-size:14px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .selbox .x:hover{filter:brightness(1.15)}
-.selbox.top .x{top:auto;bottom:-32px}
+.selbox.top .x{top:auto;bottom:-34px}
+.selbox.top .h.rot{top:auto;bottom:-34px}
+.selbox.top .rline{top:auto;bottom:-18px}
 .guide{position:absolute;background:#ff4fa3;display:none;pointer-events:none}
 .guide.v{top:0;bottom:0;width:1px}.guide.h{left:0;right:0;height:1px}
 .guide.show{display:block}
 
 /* ================= таймлайн ================= */
-.tl{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tl{grid-column:1/-1;position:relative;display:flex;flex-direction:column;height:290px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.tl-resize{position:absolute;left:0;right:0;top:-7px;height:8px;cursor:ns-resize;z-index:12}
+.tl-resize::after{content:"";position:absolute;left:50%;top:2px;width:44px;height:4px;margin-left:-22px;border-radius:3px;background:var(--line2);transition:.12s}
+.tl-resize:hover::after,.tl-resize.on::after{background:var(--a1);width:88px;margin-left:-44px}
 .tl-bar{height:38px;display:flex;align-items:center;gap:4px;padding:0 8px;border-bottom:1px solid var(--line)}
 .tool{height:28px;padding:0 9px;border-radius:5px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);transition:.12s}
 .tool:hover{background:var(--panel2);color:var(--text)}
@@ -278,12 +310,14 @@ textarea.txt-in:focus{border-color:var(--a1);box-shadow:0 0 0 2px var(--accent-s
 .tool.cut.armed{background:var(--cut);color:#fff}
 .tl-bar .badge{font:600 11.5px var(--mono);color:var(--muted);padding:3px 8px;border-radius:4px;background:var(--panel2);border:1px solid var(--line)}
 .tl-bar .res{font:600 11.5px var(--mono);color:var(--dim);margin-right:8px}
-.tl-body{position:relative;padding-bottom:6px;background:var(--track)}
+.tl-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--track);border-radius:0 0 var(--r) var(--r)}
+.tl-inner{position:relative;min-height:100%;padding-bottom:6px}
 .trow{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
 .thead{width:var(--th);flex:none;display:flex;align-items:center;gap:7px;padding:0 10px;font-size:11.5px;font-weight:600;color:var(--muted);background:var(--panel);border-right:1px solid var(--line);white-space:nowrap;overflow:hidden}
 .thead svg{width:14px;height:14px;flex:none}
 .thead i{width:3px;align-self:stretch;margin:6px 0;border-radius:2px;flex:none}
 .tarea{flex:1;min-width:0;position:relative}
+.ruler-row{position:sticky;top:0;z-index:8;background:var(--track)}
 .ruler-row .thead{background:var(--panel)}
 .ruler{position:relative;height:24px;font:10.5px var(--mono);color:var(--dim);cursor:pointer;touch-action:none;
   background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--line2) calc(10% - 1px) 10%) bottom/100% 5px no-repeat}
@@ -304,7 +338,7 @@ textarea.txt-in:focus{border-color:var(--a1);box-shadow:0 0 0 2px var(--accent-s
 body.has-video .playhead-all{display:block}
 .playhead-all::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#ff4f6d}
 .playhead-all::after{content:"";position:absolute;top:0;left:-6px;width:12px;height:12px;background:#ff4f6d;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
-#lane{max-height:126px;overflow-y:auto;touch-action:none}
+#lane{touch-action:none}
 #lane:empty{display:none}
 #lane::-webkit-scrollbar{width:0;height:0}
 #lane .trow{border-bottom:1px solid var(--line)}
@@ -433,6 +467,7 @@ body.has-video .playhead-all{display:block}
         <button class="icon-btn" id="btnLoop" data-i18n-title="tLoop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
         <button class="icon-btn" id="btnMute" data-i18n-title="tMute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="muteIco"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
         <button class="icon-btn" id="btnShot" data-i18n-title="tShot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l2-2h4l2 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
+        <button class="icon-btn" id="btnFull" data-i18n-title="tFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="fullIco"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
     </div>
   </section>
@@ -471,6 +506,7 @@ body.has-video .playhead-all{display:block}
         <div class="sec">
           <h3 data-i18n="secSound"></h3>
           <div class="slider"><div class="lbl"><span data-i18n="volume"></span><b id="volV">100%</b></div><input type="range" id="vol" min="0" max="200" value="100"></div>
+          <div class="len"><span id="muteInfo"></span><button id="clearMutes" style="display:none" data-i18n="restoreAll"></button></div>
         </div>
         <div class="sec">
           <h3><span data-i18n="secColor"></span> <button id="resetColor" data-i18n="reset"></button></h3>
@@ -544,6 +580,7 @@ body.has-video .playhead-all{display:block}
   </aside>
 
   <section class="tl">
+    <div class="tl-resize" id="tlResize" data-i18n-title="resizeTl"></div>
     <div class="tl-bar">
       <button class="tool" id="tlIn" title="I"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v16h4M12 12h8M16 8l4 4-4 4"/></svg><span data-i18n="tlIn"></span></button>
       <button class="tool" id="tlOut" title="O"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M12 12H4M8 8l-4 4 4 4"/></svg><span data-i18n="tlOut"></span></button>
@@ -553,6 +590,7 @@ body.has-video .playhead-all{display:block}
       <span class="badge" id="selBadge">0:00.0 — 0:00.0</span>
     </div>
     <div class="tl-body" id="tlBody">
+      <div class="tl-inner">
       <div class="trow ruler-row"><div class="thead"></div><div class="tarea"><div class="ruler" id="ruler"></div></div></div>
       <div class="trow video-row">
         <div class="thead"><i style="background:var(--a1)"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></svg><span data-i18n="trackVideo"></span></div>
@@ -567,8 +605,13 @@ body.has-video .playhead-all{display:block}
           </div>
         </div>
       </div>
+      <div class="trow audio-row">
+        <div class="thead"><i style="background:var(--wave)"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span data-i18n="trackAudio"></span></div>
+        <div class="tarea"><div class="atrack" id="atrack"><canvas id="wave"></canvas><div class="shade l" id="shAL"></div><div class="shade r" id="shAR"></div><div id="mutes"></div><div class="noaud" id="noAud" data-i18n="noAudio" style="display:none"></div></div></div>
+      </div>
       <div id="lane"></div>
       <div class="playhead-all" id="phAll"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -666,7 +709,7 @@ function applyTheme(th) {
   document.querySelectorAll('.th').forEach(b => b.classList.toggle('on', b.dataset.themeSet === th));
   const cs = getComputedStyle(document.documentElement);
   API.setTheme(cs.getPropertyValue('--panel').trim(), cs.getPropertyValue('--titlebar').trim());
-  buildStrip();
+  buildStrip(); drawWave();
 }
 $('#btnPrefs').onclick = e => { e.stopPropagation(); $('#prefs').classList.toggle('show'); };
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#prefs, #btnPrefs')) $('#prefs').classList.remove('show'); });
@@ -676,7 +719,7 @@ document.querySelectorAll('.th').forEach(b => b.onclick = () => applyTheme(b.dat
 const S = {
   src: null, dur: 0, start: 0, end: 0, rate: 1, vol: 100, bright: 100, contrast: 100, sat: 100,
   loop: false, hasAudio: true, quality: 'high', busy: false,
-  cuts: [], zoom: 1, px: 0.5, py: 0.5, overlays: [], selOv: null, W: 0, H: 0, fw: 1, fh: 1, audios: [], selAu: null,
+  cuts: [], zoom: 1, px: 0.5, py: 0.5, overlays: [], selOv: null, W: 0, H: 0, fw: 1, fh: 1, audios: [], selAu: null, mutes: [], arange: null,
 };
 let video = null, thumbV = null, lastVol = 100, LIB = [];
 const frame = $('#frame'), ovl = $('#ovl'), trackEl = $('#track'), lane = $('#lane');
@@ -741,7 +784,7 @@ function keepSegments() {
 /* ---------- отмена (Ctrl+Z) ---------- */
 const hist = [];
 function remember() {
-  hist.push(JSON.stringify({ start: S.start, end: S.end, cuts: S.cuts, overlays: S.overlays, audios: S.audios, zoom: S.zoom, px: S.px, py: S.py, vol: S.vol }));
+  hist.push(JSON.stringify({ start: S.start, end: S.end, cuts: S.cuts, mutes: S.mutes, overlays: S.overlays, audios: S.audios, zoom: S.zoom, px: S.px, py: S.py, vol: S.vol }));
   if (hist.length > 150) hist.shift();
 }
 function undo() {
@@ -749,7 +792,7 @@ function undo() {
   if (!h) return toast(t('nothingToUndo'));
   Object.assign(S, JSON.parse(h));
   if (!S.overlays.find(o => o.id === S.selOv)) S.selOv = null;
-  S.range = null;
+  S.range = null; S.arange = null;
   if (!S.audios.find(m => m.id === S.selAu)) S.selAu = null;
   applyZoom(); applyPreview(); syncControls(); renderOverlays(); renderTL(); syncCutBtn(); scheduleStrip(); buildRuler(); syncTextUI(); syncAudioUI();
 }
@@ -852,7 +895,7 @@ function installVideo(v, playUrl, p, info) {
   S.start = 0; S.end = S.dur;
   S.rate = 1; S.bright = S.contrast = S.sat = 100;
   S.cuts = []; S.range = null; S.overlays = []; S.selOv = null; S.zoom = 1; S.px = S.py = 0.5;
-  stopAllMusic(); S.audios = []; S.selAu = null;
+  stopAllMusic(); S.audios = []; S.selAu = null; S.mutes = []; S.arange = null;
   hist.length = 0;
   if (S.vol === 0) S.vol = 100;
   document.body.classList.add('has-video');
@@ -862,6 +905,7 @@ function installVideo(v, playUrl, p, info) {
   syncControls(); applyPreview(); layoutFrame(); renderOverlays(); renderTL();
   makeVideo(playUrl, true).then(tv => { thumbV = tv; buildStrip(); }).catch(() => {});
   buildRuler();
+  loadWave();
 }
 
 /* ---------- кадр, зум ---------- */
@@ -971,7 +1015,7 @@ function updateOvVisibility() {
   }
 }
 function ovStyle(o) {
-  return { left: o.x * 100 + '%', top: o.y * 100 + '%', width: o.w * 100 + '%', height: (o.w * S.fw / o.ar / S.fh) * 100 + '%' };
+  return { left: o.x * 100 + '%', top: o.y * 100 + '%', width: o.w * 100 + '%', height: (o.w * S.fw / o.ar / S.fh) * 100 + '%', transform: o.rot ? `rotate(${o.rot}deg)` : '' };
 }
 function ovRectPx(o) { const w = o.w * S.fw; return { x: o.x * S.fw, y: o.y * S.fh, w, h: w / o.ar }; }
 function renderSelBox() {
@@ -981,7 +1025,8 @@ function renderSelBox() {
   if (!o || !video) return;
   const b = document.createElement('div');
   b.className = 'selbox'; b.id = 'selbox';
-  b.innerHTML = ['nw', 'ne', 'sw', 'se', 'n', 's', 'e', 'w'].map(c => `<div class="h ${c}" data-h="${c}"></div>`).join('') +
+  b.innerHTML = '<div class="rline"></div>' + `<div class="h rot" data-h="rot" title="${t('rotateHint')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></div>` +
+    ['nw', 'ne', 'sw', 'se', 'n', 's', 'e', 'w'].map(c => `<div class="h ${c}" data-h="${c}"></div>`).join('') +
     `<button class="x" data-del="1" title="${t('ovDelete')}">×</button>`;
   ovh.appendChild(b);
   placeSelBox(o);
@@ -989,7 +1034,7 @@ function renderSelBox() {
 function placeSelBox(o) {
   const b = $('#selbox'); if (!b) return;
   const r = ovRectPx(o);
-  Object.assign(b.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  Object.assign(b.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', transform: o.rot ? `rotate(${o.rot}deg)` : '' });
   b.classList.toggle('top', r.y < 40);
 }
 function placeOvEl(o) {
@@ -1152,6 +1197,10 @@ $('#txtNew').onclick = () => { selectOverlay(null); updateOvVisibility(); $('#tx
 function openTextTab() { switchTab('text'); setTimeout(() => $('#txtIn').focus(), 30); }
 
 let fdrag = null;
+function rotP(pt, c, deg) {
+  const a = deg * Math.PI / 180, sn = Math.sin(a), cs = Math.cos(a), dx = pt.x - c.x, dy = pt.y - c.y;
+  return { x: c.x + dx * cs - dy * sn, y: c.y + dx * sn + dy * cs };
+}
 const stageEl = $('#stage');
 function showGuides(gv, gh) {
   const v = $('#gV'), h = $('#gH');
@@ -1168,7 +1217,7 @@ stageEl.addEventListener('pointerdown', e => {
     const o = S.overlays.find(x => x.id === id);
     if (!o) return;
     if (S.selOv !== o.id) selectOverlay(o.id);
-    fdrag = { mode: h ? 'resize' : 'move', corner: h && h.dataset.h, o, x0: e.clientX, y0: e.clientY,
+    fdrag = { mode: h ? (h.dataset.h === 'rot' ? 'rotate' : 'resize') : 'move', corner: h && h.dataset.h, rot0: o.rot || 0, o, x0: e.clientX, y0: e.clientY,
       ox: o.x, oy: o.y, ow: o.w, size0: o.size, r0: ovRectPx(o), fr: frame.getBoundingClientRect(), moved: false };
   } else {
     if (S.selOv) { selectOverlay(null); updateOvVisibility(); }
@@ -1199,29 +1248,43 @@ stageEl.addEventListener('pointermove', e => {
     o.y = clamp(ny, -hf + 0.03, 0.97);
     placeOvEl(o); showGuides(gv, gh);
   } else if (fdrag.mode === 'resize') {
-    // тянем уголок по диагонали, противоположный уголок стоит на месте, пропорции сохраняются
-    const r = fdrag.r0, c = fdrag.corner;
+    // уголок — пропорционально, сторона — только ширина или высота;
+    // противоположный угол/сторона стоят на месте, в том числе когда картинка повёрнута
+    const r = fdrag.r0, c = fdrag.corner, rot = o.rot || 0;
+    const c0 = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+    const lp = rotP({ x: e.clientX - fdrag.fr.left, y: e.clientY - fdrag.fr.top }, c0, -rot);
+    let x = r.x, y = r.y, w = r.w, h = r.h, A;
     if (c.length === 1) {
-      // сторона: тянем только ширину или только высоту
-      const px = e.clientX - fdrag.fr.left, py = e.clientY - fdrag.fr.top;
-      let x = r.x, y = r.y, w = r.w, h = r.h;
-      if (c === 'e') w = Math.max(12, px - r.x);
-      if (c === 'w') { x = Math.min(px, r.x + r.w - 12); w = r.x + r.w - x; }
-      if (c === 's') h = Math.max(12, py - r.y);
-      if (c === 'n') { y = Math.min(py, r.y + r.h - 12); h = r.y + r.h - y; }
-      o.w = w / S.fw; o.x = x / S.fw; o.y = y / S.fh; o.ar = w / h;
-      placeOvEl(o);
-      return;
+      if (c === 'e') { w = Math.max(12, lp.x - r.x); A = { x: r.x, y: r.y + r.h / 2 }; }
+      if (c === 'w') { x = Math.min(lp.x, r.x + r.w - 12); w = r.x + r.w - x; A = { x: r.x + r.w, y: r.y + r.h / 2 }; }
+      if (c === 's') { h = Math.max(12, lp.y - r.y); A = { x: r.x + r.w / 2, y: r.y }; }
+      if (c === 'n') { y = Math.min(lp.y, r.y + r.h - 12); h = r.y + r.h - y; A = { x: r.x + r.w / 2, y: r.y + r.h }; }
+      o.ar = w / h;
+    } else {
+      const sxn = c.includes('w') ? -1 : 1, syn = c.includes('n') ? -1 : 1;
+      const ax = c.includes('w') ? r.x + r.w : r.x, ay = c.includes('n') ? r.y + r.h : r.y;
+      const k = ((lp.x - ax) * sxn * r.w + (lp.y - ay) * syn * r.h) / (r.w * r.w + r.h * r.h);
+      w = clamp(k * r.w, 14, S.fw * 3); h = w / o.ar;
+      x = sxn < 0 ? ax - w : ax; y = syn < 0 ? ay - h : ay;
+      A = { x: ax, y: ay };
     }
-    const sxn = c.includes('w') ? -1 : 1, syn = c.includes('n') ? -1 : 1;
-    const ax = c.includes('w') ? r.x + r.w : r.x, ay = c.includes('n') ? r.y + r.h : r.y;
-    const px = e.clientX - fdrag.fr.left, py = e.clientY - fdrag.fr.top;
-    const k = ((px - ax) * sxn * r.w + (py - ay) * syn * r.h) / (r.w * r.w + r.h * r.h);
-    const w = clamp(k * r.w, 14, S.fw * 3), hh = w / o.ar;
-    o.w = w / S.fw;
-    o.x = (sxn < 0 ? ax - w : ax) / S.fw;
-    o.y = (syn < 0 ? ay - hh : ay) / S.fh;
+    if (rot) {
+      const W0 = rotP(A, c0, rot), Wn = rotP(A, { x: x + w / 2, y: y + h / 2 }, rot);
+      x += W0.x - Wn.x; y += W0.y - Wn.y;
+    }
+    o.w = w / S.fw; o.x = x / S.fw; o.y = y / S.fh;
     placeOvEl(o);
+  } else if (fdrag.mode === 'rotate') {
+    const r = fdrag.r0, cx = fdrag.fr.left + r.x + r.w / 2, cy = fdrag.fr.top + r.y + r.h / 2;
+    const a0 = Math.atan2(fdrag.y0 - cy, fdrag.x0 - cx), a1 = Math.atan2(e.clientY - cy, e.clientX - cx);
+    let deg = fdrag.rot0 + (a1 - a0) * 180 / Math.PI;
+    deg = ((deg + 180) % 360 + 360) % 360 - 180;
+    if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+    else { const q = Math.round(deg / 90) * 90; if (Math.abs(deg - q) < 4) deg = q; }
+    if (deg === -180) deg = 180;
+    o.rot = Math.abs(deg) < 0.01 ? 0 : +deg.toFixed(1);
+    placeOvEl(o);
+    const b = $('#selbox'); if (b) b.dataset.angle = Math.round(o.rot) + '°';
   } else if (Math.abs(S.zoom - 1) > 0.001) {
     const z = S.zoom;
     S.px = clamp(fdrag.px + dx / ((1 - z) * S.fw), 0, 1);
@@ -1238,11 +1301,18 @@ const endFrameDrag = () => {
     else if (o.nw && o.nar) { o.stx = o.w / o.nw; o.sty = (o.w / o.ar) / (o.nw / o.nar); }
   }
   showGuides(null, null);
+  const sb = $('#selbox'); if (sb) delete sb.dataset.angle;
   fdrag = null;
 };
 stageEl.addEventListener('pointerup', endFrameDrag);
 stageEl.addEventListener('pointercancel', endFrameDrag);
 stageEl.addEventListener('dblclick', e => {
+  if (e.target.closest('.h.rot')) {
+    const o = S.overlays.find(x => x.id === S.selOv);
+    if (o && o.rot) { remember(); o.rot = 0; placeOvEl(o); }
+    return;
+  }
+  if (!e.target.closest('.ov, .selbox, .controls')) { toggleFullscreen(); return; }
   const ovEl = e.target.closest('.ov');
   const id = e.target.closest('.selbox') ? S.selOv : ovEl && ovEl.dataset.id;
   const o = id && S.overlays.find(x => x.id === id);
@@ -1422,6 +1492,8 @@ function tick() {
     $('#tDur').textContent = fmt(D);
     updateOvVisibility();
     syncMusic(ct);
+    const mutedNow = S.vol === 0 || !!muteAt(ct);
+    if (video.muted !== mutedNow) video.muted = mutedNow;
   }
   requestAnimationFrame(tick);
 }
@@ -1452,6 +1524,27 @@ function renderTL() {
       `<div class="rl">${fmt(S.range.b - S.range.a)}</div>`;
     box.appendChild(r);
   }
+  $('#shAL').style.width = p(S.start) + '%';
+  $('#shAR').style.width = (100 - p(S.end)) + '%';
+  const mb = $('#mutes'); mb.innerHTML = '';
+  for (const m of S.mutes) {
+    const el = document.createElement('div');
+    el.className = 'mute'; el.style.left = p(m.a) + '%'; el.style.width = Math.max(0, p(m.b) - p(m.a)) + '%';
+    el.innerHTML = `<button class="mm" data-unmute="${m.id}" title="${t('muteMark', { t: fmt(m.b - m.a) })}">🔇 ${fmt(m.b - m.a)}</button>`;
+    mb.appendChild(el);
+  }
+  if (S.arange) {
+    const r = document.createElement('div');
+    const a = S.arange.a / D * 100, b = S.arange.b / D * 100;
+    r.className = 'range arange'; r.dataset.drag = 'aRangeM';
+    r.style.left = a + '%'; r.style.width = (b - a) + '%';
+    r.innerHTML = `<div class="re a" data-drag="aRangeA"></div><div class="re b" data-drag="aRangeB"></div>` +
+      `<div class="rbtns"><button class="rb cut" data-act="mute" title="${t('muteDo')} (Delete)">🔇</button><button class="rb" data-act="acancel" title="${t('rangeCancel')} (Esc)">×</button></div>` +
+      `<div class="rl">${fmt(S.arange.b - S.arange.a)}</div>`;
+    mb.appendChild(r);
+  }
+  syncMuteInfo();
+  drawWave();
   $('#tDur').textContent = fmt(D);
   renderLane();
   syncTrim();
@@ -1506,25 +1599,29 @@ function tlDown(e) {
   if (d.restore) { restoreCut(d.restore); return; }
   if (d.act === 'cut') { eraseRange(); return; }
   if (d.act === 'cancel') { cancelRange(); return; }
-  let kind = d.drag || (e.currentTarget === lane ? null : 'P');
+  if (d.unmute) { remember(); S.mutes = S.mutes.filter(m => m.id !== d.unmute); renderTL(); return; }
+  if (d.act === 'mute') { applyMute(); return; }
+  if (d.act === 'acancel') { S.arange = null; renderTL(); return; }
+  let kind = d.drag || (e.currentTarget === lane ? null : e.currentTarget === atrack ? 'aRangeNew' : 'P');
   if (!kind) return;
   if (kind === 'P' && e.shiftKey) kind = 'rangeNew';
   const x0 = x2tl(e.clientX);
+  if (kind === 'aRangeNew') { if (S.hasAudio) S.arange = { a: x0, b: x0 }; else kind = 'P'; }
   const obj = kind.startsWith('ov') ? S.overlays.find(o => o.id === d.id) : kind.startsWith('au') ? S.audios.find(m => m.id === d.id) : null;
   if (kind.startsWith('ov') || kind.startsWith('au') || kind === 'L' || kind === 'R') remember();
   if (kind.startsWith('au')) { S.selAu = d.id; if (S.selOv) selectOverlay(null); renderLane(); syncAudioUI(); switchTab('music'); }
   if (kind.startsWith('ov')) { selectOverlay(d.id); updateOvVisibility(); }
   if (kind === 'rangeNew') S.range = { a: x0, b: x0 };
-  const src = obj ? (kind.startsWith('au') ? { a: obj.a, b: obj.b } : { a: src2tl(obj.a), b: src2tl(obj.b) }) : S.range;
+  const src = obj ? (kind.startsWith('au') ? { a: obj.a, b: obj.b } : { a: src2tl(obj.a), b: src2tl(obj.b) }) : kind.startsWith('aRange') ? S.arange : S.range;
   drag = { kind, obj, x0, a0: src && src.a, b0: src && src.b };
   wasPlaying = video && !video.paused;
   if (kind !== 'P' && video) video.pause();
   try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
-  if (['P', 'L', 'R', 'rangeNew'].includes(kind)) tlMove(e);
+  if (['P', 'L', 'R', 'rangeNew', 'aRangeNew'].includes(kind)) tlMove(e);
 }
 function tlMove(e) {
   if (!drag) return;
-  const v = x2tl(e.clientX), D = tlDur(), MIN = Math.min(0.1, D / 2), o = drag.obj, R = S.range;
+  const v = x2tl(e.clientX), D = tlDur(), MIN = Math.min(0.1, D / 2), o = drag.obj, R = S.range, AR = S.arange;
   switch (drag.kind) {
     case 'L': S.start = tl2src(clamp(v, 0, src2tl(S.end) - MIN)); seek(S.start); break;
     case 'R': S.end = tl2src(clamp(v, src2tl(S.start) + MIN, D), true); seek(S.end); break;
@@ -1544,6 +1641,14 @@ function tlMove(e) {
       break;
     }
     case 'rangeNew': R.a = Math.min(drag.x0, v); R.b = Math.max(drag.x0, v); seek(tl2src(v)); break;
+    case 'aRangeNew': AR.a = Math.min(drag.x0, v); AR.b = Math.max(drag.x0, v); seek(tl2src(v)); break;
+    case 'aRangeA': AR.a = clamp(v, 0, AR.b - MIN); seek(tl2src(AR.a)); break;
+    case 'aRangeB': AR.b = clamp(v, AR.a + MIN, D); seek(tl2src(AR.b, true)); break;
+    case 'aRangeM': {
+      const len = drag.b0 - drag.a0, na = clamp(drag.a0 + (v - drag.x0), 0, D - len);
+      AR.a = na; AR.b = na + len;
+      break;
+    }
     case 'auA': {
       // левый край: сдвигаем начало на видео и одновременно место внутри трека
       const na = clamp(v, Math.max(0, o.a - o.off * S.rate), o.b - MIN);
@@ -1567,6 +1672,11 @@ function tlMove(e) {
 }
 function tlUp() {
   if (!drag) return;
+  if (drag.kind === 'aRangeNew') {
+    if (S.arange && S.arange.b - S.arange.a < 0.05) S.arange = null;
+    else if (S.arange && !muteHinted) { muteHinted = true; toast(t('muteHint')); }
+    renderTL();
+  }
   if (drag.kind === 'rangeNew') {
     if (S.range && S.range.b - S.range.a < 0.05) S.range = null;
     renderTL(); syncCutBtn();
@@ -1574,7 +1684,113 @@ function tlUp() {
   if (drag.kind !== 'P' && wasPlaying) togglePlay();
   drag = null;
 }
-for (const el of [trackEl, lane, $('#ruler')]) {
+let muteHinted = false;
+const atrack = $('#atrack');
+function normalizeMutes() {
+  const ms = S.mutes.map(m => ({ ...m, a: clamp(m.a, 0, S.dur), b: clamp(m.b, 0, S.dur) }))
+    .filter(m => m.b - m.a > 0.04).sort((x, y) => x.a - y.a);
+  const out = [];
+  for (const m of ms) {
+    const last = out[out.length - 1];
+    if (last && m.a <= last.b + 0.01) last.b = Math.max(last.b, m.b);
+    else out.push(m);
+  }
+  S.mutes = out;
+}
+function muteAt(v) { return S.mutes.find(m => v >= m.a && v < m.b); }
+function applyMute() {
+  if (!S.arange) return;
+  const a = tl2src(S.arange.a), b = tl2src(S.arange.b, true);
+  S.arange = null;
+  if (b - a > 0.04) { remember(); S.mutes.push({ id: uid(), a, b }); normalizeMutes(); toast(t('muteDone')); }
+  renderTL();
+}
+function syncMuteInfo() {
+  const n = S.mutes.length, sum = S.mutes.reduce((x, m) => x + m.b - m.a, 0);
+  $('#muteInfo').textContent = n ? t('mutesInfo', { n, w: plural(n, t('cutWords')), t: fmt(sum) }) : '';
+  $('#clearMutes').style.display = n ? '' : 'none';
+}
+$('#clearMutes').onclick = () => { remember(); S.mutes = []; renderTL(); };
+
+// волна звука: пики считает ffmpeg, рисуем с учётом вырезанных кусков
+let WAVE = null;
+async function loadWave() {
+  WAVE = null; drawWave();
+  if (!S.src || !S.hasAudio) return;
+  const src = S.src, r = await API.waveform(src);
+  if (S.src !== src || !r || r.error) return;
+  WAVE = r; drawWave();
+}
+function drawWave() {
+  const cv = $('#wave'), rc = atrack.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  cv.width = Math.max(1, Math.round(rc.width * dpr)); cv.height = Math.max(1, Math.round(rc.height * dpr));
+  const c = cv.getContext('2d');
+  c.clearRect(0, 0, cv.width, cv.height);
+  $('#noAud').style.display = S.src && !S.hasAudio ? '' : 'none';
+  if (!WAVE || !WAVE.peaks.length || !S.dur) return;
+  const P = WAVE.peaks, N = P.length, D = tlDur(), mid = cv.height / 2;
+  let mx = 0; for (const v of P) if (v > mx) mx = v;
+  mx = mx || 1;
+  c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--wave').trim() || '#2fc7a8';
+  for (let x = 0; x < cv.width; x++) {
+    const i = Math.min(N - 1, Math.floor(tl2src(x / cv.width * D) / S.dur * N));
+    const j = Math.min(N - 1, Math.max(i, Math.floor(tl2src((x + 1) / cv.width * D, true) / S.dur * N)));
+    let v = 0; for (let k = i; k <= j; k++) if (P[k] > v) v = P[k];
+    const h = Math.max(dpr * 0.5, (v / mx) * (mid - 3 * dpr));
+    c.fillRect(x, mid - h, 1, h * 2);
+  }
+}
+new ResizeObserver(() => drawWave()).observe(atrack);
+
+/* ---------- высота таймлайна ---------- */
+const tlEl = $('.tl');
+function setTlH(h, save) {
+  const max = Math.max(200, innerHeight - 44 - 240);
+  h = clamp(Math.round(h), 150, max);
+  tlEl.style.height = h + 'px';
+  if (save) store.set('cut.tlh', h);
+}
+setTlH(+store.get('cut.tlh') || 290);
+window.addEventListener('resize', () => setTlH(tlEl.getBoundingClientRect().height));
+{
+  const hEl = $('#tlResize'); let rs = null;
+  // на время перетаскивания слушаем всё окно: ручка тонкая, мышь быстро с неё уходит
+  const move = e => { if (rs) setTlH(rs.h - (e.clientY - rs.y)); };
+  const up = () => {
+    if (!rs) return;
+    rs = null; hEl.classList.remove('on');
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+    setTlH(tlEl.getBoundingClientRect().height, true);
+  };
+  hEl.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    rs = { y: e.clientY, h: tlEl.getBoundingClientRect().height };
+    hEl.classList.add('on');
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  });
+  hEl.addEventListener('dblclick', () => setTlH(290, true));
+}
+
+/* ---------- во весь экран ---------- */
+const stageWrap = $('.stage-wrap');
+const FULL_ICO = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', EXIT_ICO = '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+function toggleFullscreen() {
+  if (!video) return;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else stageWrap.requestFullscreen().catch(() => {});
+}
+let idleT = null;
+function kickIdle() {
+  stageWrap.classList.remove('idle');
+  clearTimeout(idleT);
+  if (document.fullscreenElement) idleT = setTimeout(() => { if (video && !video.paused && !fdrag) stageWrap.classList.add('idle'); }, 2500);
+}
+document.addEventListener('fullscreenchange', () => { $('#fullIco').innerHTML = document.fullscreenElement ? EXIT_ICO : FULL_ICO; kickIdle(); });
+stageWrap.addEventListener('pointermove', kickIdle);
+$('#btnFull').onclick = toggleFullscreen;
+
+for (const el of [trackEl, lane, $('#ruler'), atrack]) {
   el.addEventListener('pointerdown', tlDown);
   el.addEventListener('pointermove', tlMove);
   el.addEventListener('pointerup', tlUp);
@@ -1888,6 +2104,7 @@ function projectState() {
   if (!S.src || !video || !S.dur) return null;
   return {
     v: 1, src: S.src, dur: S.dur, start: S.start, end: S.end, cuts: S.cuts.map(({ id, a, b }) => ({ id, a, b })),
+    mutes: S.mutes.map(({ id, a, b }) => ({ id, a, b })),
     rate: S.rate, vol: S.vol, bright: S.bright, contrast: S.contrast, sat: S.sat, quality: S.quality, loop: S.loop,
     zoom: S.zoom, px: S.px, py: S.py, time: video.currentTime,
     overlays: S.overlays.map(o => { const { url, saving, tok, ...rest } = o; if (o.kind === 'text') rest.path = null; return rest; }),
@@ -1914,6 +2131,7 @@ async function restoreProject(p) {
     for (const k of ['start', 'end', 'rate', 'vol', 'bright', 'contrast', 'sat', 'quality', 'loop', 'zoom', 'px', 'py']) if (pj[k] != null) S[k] = pj[k];
     S.end = clamp(S.end, 0.1, S.dur); S.start = clamp(S.start, 0, S.end - 0.1);
     S.cuts = (pj.cuts || []).map(c => ({ ...c, id: c.id || uid() })); normalizeCuts();
+    S.mutes = (pj.mutes || []).map(m => ({ ...m, id: m.id || uid() })); normalizeMutes();
     S.overlays = [];
     for (const o of pj.overlays || []) {
       if (o.kind === 'text') { const x = { ...o, url: '' }; await refreshText(x); S.overlays.push(x); }
@@ -1923,7 +2141,7 @@ async function restoreProject(p) {
     syncControls(); applyPreview(); applyZoom(); renderOverlays(); renderTL(); syncCutBtn(); scheduleStrip(); buildRuler(); syncAudioUI();
     if (pj.time != null) seek(pj.time);
   } finally { restoring = false; }
-  const edited = (pj.cuts || []).length || (pj.overlays || []).length || (pj.audios || []).length || pj.start > 0.05 || pj.end < S.dur - 0.05 ||
+  const edited = (pj.cuts || []).length || (pj.mutes || []).length || (pj.overlays || []).length || (pj.audios || []).length || pj.start > 0.05 || pj.end < S.dur - 0.05 ||
     pj.rate !== 1 || pj.zoom !== 1 || pj.bright !== 100 || pj.contrast !== 100 || pj.sat !== 100 || pj.vol !== 100;
   if (edited) toastAction(t('restored'), t('resetEdits'), resetEdits);
   return true;
@@ -1931,7 +2149,7 @@ async function restoreProject(p) {
 function resetEdits() {
   remember();
   stopAllMusic();
-  Object.assign(S, { start: 0, end: S.dur, cuts: [], range: null, overlays: [], selOv: null, audios: [], selAu: null, rate: 1, vol: 100,
+  Object.assign(S, { start: 0, end: S.dur, cuts: [], range: null, mutes: [], arange: null, overlays: [], selOv: null, audios: [], selAu: null, rate: 1, vol: 100,
     bright: 100, contrast: 100, sat: 100, zoom: 1, px: 0.5, py: 0.5 });
   syncControls(); applyPreview(); applyZoom(); renderOverlays(); renderTL(); syncCutBtn(); scheduleStrip(); buildRuler(); syncTextUI();
   toast(t('editsReset'));
@@ -1976,7 +2194,8 @@ async function exportOpts(out) {
     volume: S.vol / 100, bright: S.bright, contrast: S.contrast, sat: S.sat,
     quality: S.quality, hasAudio: S.hasAudio,
     W: S.W || video.videoWidth, H: S.H || video.videoHeight, zoom: S.zoom, px: S.px, py: S.py,
-    overlays: S.overlays.map(({ path, a, b, x, y, w, ar }) => ({ path, a, b, x, y, w, ar })),
+    overlays: S.overlays.map(({ path, a, b, x, y, w, ar, rot }) => ({ path, a, b, x, y, w, ar, rot: rot || 0 })),
+    mutes: S.mutes.map(({ a, b }) => ({ a, b })),
     music: musicForExport(),
   };
 }
@@ -2025,12 +2244,15 @@ window.addEventListener('keydown', e => {
   else if (e.code === 'KeyI') setIn();
   else if (e.code === 'KeyO') setOut();
   else if (e.code === 'KeyX') addCut();
+  else if (e.code === 'KeyF') toggleFullscreen();
   else if (e.code === 'KeyT') { e.preventDefault(); openTextTab(); }
   else if (e.code === 'KeyM') toggleMute();
   else if (e.code === 'KeyL') { S.loop = !S.loop; syncControls(); }
   else if (k === '+' || k === '=' || e.code === 'NumpadAdd') { remember(); setZoom(S.zoom * 1.25); }
   else if (k === '-' || e.code === 'NumpadSubtract') { remember(); setZoom(S.zoom / 1.25); }
   else if (k === '0') { remember(); S.zoom = 1; S.px = S.py = 0.5; applyZoom(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace' || e.key === 'Enter') && S.arange) { e.preventDefault(); applyMute(); }
+  else if (e.key === 'Escape' && S.arange) { S.arange = null; renderTL(); }
   else if ((e.key === 'Delete' || e.key === 'Backspace' || e.key === 'Enter') && S.range) { e.preventDefault(); eraseRange(); }
   else if (e.key === 'Escape' && S.range) cancelRange();
   else if ((e.key === 'Delete' || e.key === 'Backspace') && S.selAu) removeAudio(S.selAu);

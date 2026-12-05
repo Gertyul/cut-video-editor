@@ -369,9 +369,20 @@ function buildJob(o, still) {
   let cur = '[b0]';
   ovs.forEach((v, i) => {
     const a = Math.max(0, v.a - inStart).toFixed(3), b = (v.b - inStart).toFixed(3);
-    const ih = v.ar ? `${even(W * v.w / v.ar)}` : '-2';
-    f.push(`[${i + 1}:v]scale=${even(W * v.w)}:${ih},format=rgba[im${i}]`);
-    f.push(`${cur}[im${i}]overlay=x=${Math.round(v.x * W)}:y=${Math.round(v.y * H)}:enable='between(t,${a},${b})':eof_action=pass[o${i}]`);
+    const ow = even(W * v.w), oh = v.ar ? even(W * v.w / v.ar) : null;
+    const rot = (((v.rot || 0) % 360) + 360) % 360;
+    let ox = Math.round(v.x * W), oy = Math.round(v.y * H);
+    if (rot > 0.01 && oh) {
+      // поворот вокруг центра: рамка растёт, центр остаётся там же, где в превью
+      const th = rot * Math.PI / 180;
+      const bw = even(Math.abs(ow * Math.cos(th)) + Math.abs(oh * Math.sin(th)));
+      const bh = even(Math.abs(ow * Math.sin(th)) + Math.abs(oh * Math.cos(th)));
+      f.push(`[${i + 1}:v]scale=${ow}:${oh},format=rgba,rotate=${th.toFixed(6)}:c=none:ow=${bw}:oh=${bh}[im${i}]`);
+      ox = Math.round(v.x * W + ow / 2 - bw / 2); oy = Math.round(v.y * H + oh / 2 - bh / 2);
+    } else {
+      f.push(`[${i + 1}:v]scale=${ow}:${oh || -2},format=rgba[im${i}]`);
+    }
+    f.push(`${cur}[im${i}]overlay=x=${ox}:y=${oy}:enable='between(t,${a},${b})':eof_action=pass[o${i}]`);
     cur = `[o${i}]`;
   });
 
@@ -385,10 +396,18 @@ function buildJob(o, still) {
   const rel = segs.map(([s, e]) => [(s - inStart).toFixed(3), (e - inStart).toFixed(3)]);
   const n = rel.length;
   const vIn = n > 1 ? rel.map((_, i) => `[vs${i}]`) : [cur];
-  const aIn = n > 1 ? rel.map((_, i) => `[as${i}]`) : ['[0:a]'];
+  // куски, где звук видео убран, — на исходном звуке, ещё до нарезки
+  let aSrc = '[0:a]';
+  const mutes = (o.mutes || []).filter(m => m.b > inStart && m.a < inEnd);
+  if (hasA && mutes.length) {
+    const en = mutes.map(m => `between(t,${Math.max(0, m.a - inStart).toFixed(3)},${(m.b - inStart).toFixed(3)})`).join('+');
+    f.push(`[0:a]volume=0:enable='${en}'[am]`);
+    aSrc = '[am]';
+  }
+  const aIn = n > 1 ? rel.map((_, i) => `[as${i}]`) : [aSrc];
   if (n > 1) {
     f.push(`${cur}split=${n}${vIn.join('')}`);
-    if (hasA) f.push(`[0:a]asplit=${n}${aIn.join('')}`);
+    if (hasA) f.push(`${aSrc}asplit=${n}${aIn.join('')}`);
   }
   let cat = '';
   rel.forEach(([s, e], i) => {
@@ -675,6 +694,32 @@ ipcMain.handle('update-state', () => (updateReady ? { state: 'ready', version: u
 ipcMain.handle('update-install', () => { setImmediate(() => autoUpdater.quitAndInstall(false, true)); return true; });
 ipcMain.handle('app-version', () => app.getVersion());
 
+const waveCache = new Map();
+ipcMain.handle('waveform', wrap(async (file, buckets = 3000) => {
+  const key = file + '|' + buckets;
+  if (waveCache.has(key)) return waveCache.get(key);
+  const info = await probe(file);
+  if (!info.hasAudio) return { peaks: [], dur: info.duration };
+  const peaks = await new Promise((resolve, reject) => {
+    const pr = track(spawn(ffmpegPath, ['-hide_banner', '-loglevel', 'error', '-i', file, '-vn', '-ac', '1', '-ar', '2000', '-f', 's16le', '-'], { windowsHide: true }));
+    const chunks = []; let total = 0;
+    pr.stdout.on('data', d => { chunks.push(d); total += d.length; });
+    pr.on('error', reject);
+    pr.on('close', () => {
+      const buf = Buffer.concat(chunks, total), n = Math.floor(buf.length / 2);
+      const out = new Array(buckets).fill(0), per = Math.max(1, n / buckets);
+      for (let i = 0; i < n; i++) {
+        const v = Math.abs(buf.readInt16LE(i * 2)), b = Math.min(buckets - 1, Math.floor(i / per));
+        if (v > out[b]) out[b] = v;
+      }
+      resolve(out.map(v => Math.round(v / 32.768) / 1000));
+    });
+  });
+  const r = { peaks, dur: info.duration };
+  waveCache.set(key, r);
+  return r;
+}));
+
 ipcMain.handle('text-save', wrap(async bytes => {
   const buf = Buffer.from(bytes);
   if (sniffImage(buf) !== 'png') throw new Error('bad text image');
@@ -794,6 +839,40 @@ function selfTest(dir) {
     const tar0 = await js('S.overlays[1].ar'); [hx, hy] = await ctr('#selbox .h.s');
     await mouse(hx, hy, hx, hy + 45);
     log(`edge stretch text: ar ${tar0.toFixed(2)} -> ${(await js('S.overlays[1].ar')).toFixed(2)}, sty=${(await js('S.overlays[1].sty||1')).toFixed(2)}`);
+    // --- поворот мышью и размер повёрнутой картинки ---
+    await js(`seek(2.5);S.overlays[0].y=0.3;renderOverlays();selectOverlay(S.overlays[0].id)`); await wait(300);
+    {
+      const [rx, ry] = await ctr('#selbox .h.rot'), [bx, by] = await ctr('#selbox');
+      await mouse(rx, ry, bx + (by - ry), by);
+      log('rotate: ' + await js('S.overlays[0].rot') + '°');
+      const w0 = await js('S.overlays[0].w'), [hx2, hy2] = await ctr('#selbox .h.se'), [cx2, cy2] = await ctr('#selbox');
+      const anc0 = await ctr('#selbox .h.nw');
+      await mouse(hx2, hy2, hx2 + (cx2 - hx2) * 0.4, hy2 + (cy2 - hy2) * 0.4);
+      const anc1 = await ctr('#selbox .h.nw');
+      log(`rotated resize: w ${w0.toFixed(3)} -> ${(await js('S.overlays[0].w')).toFixed(3)}, fixed corner moved ${Math.hypot(anc1[0] - anc0[0], anc1[1] - anc0[1]).toFixed(1)}px`);
+    }
+    // --- высота таймлайна ---
+    {
+      const h0 = await js(`document.querySelector('.tl').getBoundingClientRect().height`), [tx, ty] = await ctr('#tlResize');
+      await mouse(tx, ty, tx, ty - 140);
+      log(`timeline height: ${Math.round(h0)} -> ${Math.round(await js(`document.querySelector('.tl').getBoundingClientRect().height`))}`);
+    }
+    // --- звук видео: выделить кусок и убрать звук ---
+    {
+      log('wave peaks: ' + await js('WAVE && WAVE.peaks.length'));
+      const ar = await js(`(()=>{const r=document.querySelector('#atrack').getBoundingClientRect();return [r.x,r.y+r.height/2,r.width]})()`);
+      await mouse(ar[0] + ar[2] * 0.30, ar[1], ar[0] + ar[2] * 0.45, ar[1]);
+      log('audio range: ' + await js('JSON.stringify(S.arange && [+S.arange.a.toFixed(2), +S.arange.b.toFixed(2)])'));
+      await key('Delete');
+      log('mutes after Delete: ' + await js('JSON.stringify(S.mutes.map(m=>[+m.a.toFixed(2),+m.b.toFixed(2)]))'));
+      await wait(400); await shot('12-audio-track.png');
+    }
+    // --- во весь экран ---
+    await js('toggleFullscreen()'); await wait(1500);
+    log('fullscreen: ' + await js('!!document.fullscreenElement') + ' window=' + win.isFullScreen());
+    await shot('11-fullscreen.png');
+    await js('document.exitFullscreen()'); await wait(1200);
+    log('fullscreen after exit: ' + await js('!!document.fullscreenElement'));
     // --- музыка ---
     log('music lib: ' + await js(`api.musicAddPaths([${JSON.stringify(path.join(dir, 'music.mp3'))}]).then(r=>{MUS=r.items;renderMusic();return r.items.length+' dur='+(r.items[0]&&r.items[0].dur)+' err='+JSON.stringify(r.errors||r.error)})`));
     await js(`seek(1.5);placeMusic(MUS[0])`); await wait(400);
@@ -816,8 +895,10 @@ function selfTest(dir) {
     const snap = await js(`exportOpts(${JSON.stringify(path.join(dir, 'snap.png'))}).then(o=>api.snapshot({...o,time:6.5}))`);
     const outM = path.join(dir, 'out-music.mp4');
     const rM = await js(`exportOpts(${JSON.stringify(outM)}).then(o=>{o.volume=0;return api.exportVideo(o)})`);
+    const outMute = path.join(dir, 'out-muted.mp4');
+    const rMute = await js(`exportOpts(${JSON.stringify(outMute)}).then(o=>{o.music=[];o.mutes=[{a:0,b:99}];return api.exportVideo(o)})`);
     const meanVol = f => new Promise(res => { const pr = spawn(ffmpegPath, ['-hide_banner', '-i', f, '-vn', '-af', 'volumedetect', '-f', 'null', '-']); let e = ''; pr.stderr.on('data', d => (e += d)); pr.on('close', () => { const m = /mean_volume: (-?[\d.]+) dB/.exec(e); res(m ? +m[1] : null); }); });
-    fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify({ export: r, snap, probe: await probe(out), musicOnly: { r: rM, probe: await probe(outM), meanDb: await meanVol(outM) }, withVideoSoundDb: await meanVol(out) }, null, 2));
+    fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify({ export: r, snap, probe: await probe(out), musicOnly: { r: rM, probe: await probe(outM), meanDb: await meanVol(outM) }, withVideoSoundDb: await meanVol(out), mutedAll: { r: rMute, meanDb: await meanVol(outMute) } }, null, 2));
     await js('autosave(true)'); await wait(800);
     const st = 'JSON.stringify({cuts:S.cuts.length,ov:S.overlays.length,au:S.audios.length,zoom:S.zoom,start:+S.start.toFixed(2),ar:S.overlays.map(o=>+o.ar.toFixed(2))})';
     const before = await js(st);
