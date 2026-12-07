@@ -147,11 +147,12 @@ function probe(file) {
     p.on('close', () => {
       const m = /Duration: (\d+):(\d+):([\d.]+)/.exec(s);
       const dm = /Stream #[^\n]*Video:[^\n]*?, (\d{2,5})x(\d{2,5})/.exec(s);
+      const fm = /Stream #[^\n]*Video:[^\n]*?, ([\d.]+) fps/.exec(s) || /Stream #[^\n]*Video:[^\n]*?, ([\d.]+) tbr/.exec(s);
       let width = dm ? +dm[1] : 0, height = dm ? +dm[2] : 0;
       const rot = /rotation of (-?[\d.]+)/.exec(s);
       if (rot && Math.abs(Math.round(+rot[1])) % 180 === 90) [width, height] = [height, width];
       resolve({
-        width, height,
+        width, height, fps: fm ? +fm[1] : 0,
         duration: m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : 0,
         hasVideo: /Stream #[^\n]*Video:/.test(s) && !/Stream #[^\n]*Video: (mjpeg|png)[^\n]*attached pic/.test(s),
         hasAudio: /Stream #[^\n]*Audio:/.test(s),
@@ -416,7 +417,8 @@ function buildJob(o, still) {
     cat += `[v${i}]` + (hasA ? `[a${i}]` : '');
   });
   f.push(`${cat}concat=n=${n}:v=1:a=${hasA ? 1 : 0}[vc]${hasA ? '[ac]' : ''}`);
-  f.push(`[vc]${o.rate !== 1 ? `setpts=PTS/${o.rate},` : ''}format=yuv420p[vout]`);
+  const outScale = o.outH && o.outH < H ? `scale=${even(W * o.outH / H)}:${even(o.outH)}:flags=lanczos,` : '';
+  f.push(`[vc]${o.rate !== 1 ? `setpts=PTS/${o.rate},` : ''}${outScale}format=yuv420p[vout]`);
   const total = segs.reduce((t, [s, e]) => t + e - s, 0) / o.rate;
   const parts = [];
   if (hasA) {
@@ -873,6 +875,33 @@ function selfTest(dir) {
     await shot('11-fullscreen.png');
     await js('document.exitFullscreen()'); await wait(1200);
     log('fullscreen after exit: ' + await js('!!document.fullscreenElement'));
+    // --- таймкод, зум таймлайна, скрытие дорожки, окно экспорта, подсказка ---
+    log('timecode: fps=' + await js('S.fps') + ' now=' + await js(`document.querySelector('#tCur').textContent`) + ' / ' + await js(`document.querySelector('#tDur').textContent`));
+    {
+      const tr = await js(`(()=>{const r=document.querySelector('#track').getBoundingClientRect();return [r.x+r.width*0.4,r.y+r.height/2]})()`);
+      for (let i = 0; i < 4; i++) { wc.sendInputEvent({ type: 'mouseWheel', x: Math.round(tr[0]), y: Math.round(tr[1]), deltaX: 0, deltaY: 120, wheelTicksY: 1, canScroll: true, modifiers: ['control'] }); await wait(120); }
+      await wait(500);
+      log('timeline zoom: TLZ=' + (await js('TLZ')).toFixed(2) + ' scrollLeft=' + await js('Math.round(tlBody.scrollLeft)') + ' trackWidth=' + await js(`Math.round(document.querySelector('#track').getBoundingClientRect().width)`));
+      await shot('13-zoomed.png');
+      await js('setTLZ(1)'); await wait(400);
+    }
+    {
+      const [gx, gy] = await ctr('#lane [data-tog]');
+      await mouse(gx, gy, gx, gy);
+      log('hide track: hidden=' + await js('!!S.overlays[0].hidden') + ' exportOverlays=' + await js('exportOpts("x").then(o=>o.overlays.length)'));
+      await mouse(gx, gy, gx, gy);
+      log('show track again: hidden=' + await js('!!S.overlays[0].hidden'));
+    }
+    await js('openExport()'); await wait(500); await shot('14-export.png');
+    log('export dialog: ' + await js(`[...document.querySelectorAll('#xRes button')].map(b=>b.textContent).join(' | ')`));
+    await js(`document.querySelector('#xCancel').click()`);
+    {
+      const [ex, ey] = await ctr('#btnExport');
+      wc.sendInputEvent({ type: 'mouseMove', x: Math.round(ex), y: Math.round(ey) }); await wait(900);
+      log('tooltip: ' + await js(`document.querySelector('.tip.show') ? document.querySelector('.tip').textContent : 'none'`));
+      await shot('15-tooltip.png');
+      wc.sendInputEvent({ type: 'mouseMove', x: 5, y: 300 }); await wait(200);
+    }
     // --- музыка ---
     log('music lib: ' + await js(`api.musicAddPaths([${JSON.stringify(path.join(dir, 'music.mp3'))}]).then(r=>{MUS=r.items;renderMusic();return r.items.length+' dur='+(r.items[0]&&r.items[0].dur)+' err='+JSON.stringify(r.errors||r.error)})`));
     await js(`seek(1.5);placeMusic(MUS[0])`); await wait(400);
@@ -897,8 +926,10 @@ function selfTest(dir) {
     const rM = await js(`exportOpts(${JSON.stringify(outM)}).then(o=>{o.volume=0;return api.exportVideo(o)})`);
     const outMute = path.join(dir, 'out-muted.mp4');
     const rMute = await js(`exportOpts(${JSON.stringify(outMute)}).then(o=>{o.music=[];o.mutes=[{a:0,b:99}];return api.exportVideo(o)})`);
+    const out480 = path.join(dir, 'out-480.mp4');
+    const r480 = await js(`exportOpts(${JSON.stringify(out480)}).then(o=>{o.outH=480;return api.exportVideo(o)})`);
     const meanVol = f => new Promise(res => { const pr = spawn(ffmpegPath, ['-hide_banner', '-i', f, '-vn', '-af', 'volumedetect', '-f', 'null', '-']); let e = ''; pr.stderr.on('data', d => (e += d)); pr.on('close', () => { const m = /mean_volume: (-?[\d.]+) dB/.exec(e); res(m ? +m[1] : null); }); });
-    fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify({ export: r, snap, probe: await probe(out), musicOnly: { r: rM, probe: await probe(outM), meanDb: await meanVol(outM) }, withVideoSoundDb: await meanVol(out), mutedAll: { r: rMute, meanDb: await meanVol(outMute) } }, null, 2));
+    fs.writeFileSync(path.join(dir, 'result.json'), JSON.stringify({ export: r, snap, probe: await probe(out), musicOnly: { r: rM, probe: await probe(outM), meanDb: await meanVol(outM) }, withVideoSoundDb: await meanVol(out), mutedAll: { r: rMute, meanDb: await meanVol(outMute) }, out480: { r: r480, probe: await probe(out480) } }, null, 2));
     await js('autosave(true)'); await wait(800);
     const st = 'JSON.stringify({cuts:S.cuts.length,ov:S.overlays.length,au:S.audios.length,zoom:S.zoom,start:+S.start.toFixed(2),ar:S.overlays.map(o=>+o.ar.toFixed(2))})';
     const before = await js(st);
