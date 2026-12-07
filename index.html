@@ -302,9 +302,12 @@ textarea.txt-in:focus{border-color:var(--a1);box-shadow:0 0 0 2px var(--accent-s
 
 /* ================= таймлайн ================= */
 .tl{grid-column:1/-1;position:relative;display:flex;flex-direction:column;height:290px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
-.tl-resize{position:absolute;left:0;right:0;top:-7px;height:8px;cursor:ns-resize;z-index:12}
-.tl-resize::after{content:"";position:absolute;left:50%;top:2px;width:44px;height:4px;margin-left:-22px;border-radius:3px;background:var(--line2);transition:.12s}
-.tl-resize:hover::after,.tl-resize.on::after{background:var(--a1);width:88px;margin-left:-44px}
+.tl-resize{position:absolute;left:0;right:0;top:-11px;height:14px;cursor:ns-resize;z-index:12}
+.tl-resize::before{content:"";position:absolute;left:0;right:0;top:5px;height:2px;border-radius:2px;background:transparent;transition:.12s}
+.tl-resize::after{content:"";position:absolute;left:50%;top:2px;width:64px;height:8px;margin-left:-32px;border-radius:5px;background:var(--panel3);border:1px solid var(--line2);
+  background-image:radial-gradient(circle,var(--muted) 1.2px,transparent 1.6px);background-size:8px 8px;background-position:center;transition:.12s}
+.tl-resize:hover::before,.tl-resize.on::before{background:var(--a1)}
+.tl-resize:hover::after,.tl-resize.on::after{border-color:var(--a1);background-color:var(--accent-soft)}
 .tl-bar{height:38px;display:flex;align-items:center;gap:4px;padding:0 8px;border-bottom:1px solid var(--line)}
 .tool{height:28px;padding:0 9px;border-radius:5px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);transition:.12s}
 .tool:hover{background:var(--panel2);color:var(--text)}
