@@ -412,6 +412,12 @@ html,body{font-family:"Inter Variable",Inter,"Segoe UI Variable Text","Segoe UI"
 .status .st-sep{width:1px;height:12px;background:var(--line2)}
 .status .mono{font:500 11px var(--mono);color:var(--muted)}
 body:not(.has-video) .status .vid{display:none}
+.status .upd{display:none;align-items:center;gap:7px;height:20px;padding:0 8px;border-radius:4px;color:var(--accent-text);font-size:11.5px;font-weight:600;background:var(--accent-soft)}
+.status .upd.show{display:inline-flex}
+.status .upd .ubar{position:relative;width:54px;height:4px;border-radius:2px;background:var(--panel3);overflow:hidden}
+.status .upd .ubar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--a1);border-radius:2px;transition:width .4s}
+.status .upd.ready{background:#16a34a;color:#fff;cursor:pointer}
+.status .upd.ready .ubar{display:none}
 
 /* зум и прокрутка таймлайна */
 .tl-body{overflow:auto}
@@ -691,6 +697,7 @@ body:not(.has-video) .status .vid{display:none}
   <span class="st-sep vid"></span><span class="mono vid" id="durInfo"></span>
   <span class="sp"></span>
   <span class="vid" id="saveInfo"></span>
+  <button class="upd" id="updInfo"><b class="ubar"><i></i></b><span></span></button>
   <span class="st-sep"></span><span class="mono" id="verInfo">Cut</span>
 </footer>
 
@@ -2544,8 +2551,27 @@ function showUpdateReady(v) {
   toastAction(t('updateReady', { v }), t('updateRestart'), () => API.updateInstall());
 }
 $('#btnUpdate').onclick = () => API.updateInstall();
-API.onUpdate(d => { if (d && d.state === 'ready') showUpdateReady(d.version); });
-API.updateState().then(d => { if (d && d.state === 'ready') showUpdateReady(d.version); });
+// загрузка обновления видна в строке состояния: «Скачиваю обновление 2.1.2 · 45%»
+function handleUpdate(d) {
+  const el = $('#updInfo');
+  if (!d) { el.classList.remove('show', 'ready'); return; }
+  if (d.state === 'downloading') {
+    const pc = Math.round((d.p || 0) * 100);
+    el.classList.add('show'); el.classList.remove('ready');
+    el.querySelector('span').textContent = t('updDownloading', { v: d.version || '', p: pc });
+    el.querySelector('i').style.width = pc + '%';
+    el.title = t('updDownloadingHint');
+  } else if (d.state === 'ready') {
+    el.classList.add('show', 'ready');
+    el.querySelector('span').textContent = t('updReadyShort', { v: d.version });
+    el.querySelector('i').style.width = '100%';
+    el.title = t('updateRestart');
+    showUpdateReady(d.version);
+  }
+}
+$('#updInfo').onclick = () => { if ($('#updInfo').classList.contains('ready')) API.updateInstall(); };
+API.onUpdate(handleUpdate);
+API.updateState().then(d => { if (d) handleUpdate(d); });
 API.appVersion().then(v => { $('#verInfo').textContent = 'Cut ' + v; $('#appVer').dataset.v = v; $('#appVer').textContent = t('version', { v }); });
 </script>
 </body>

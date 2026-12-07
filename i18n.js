@@ -1,6 +1,7 @@
 // Переводы интерфейса: ru — русский, en — английский, uk — украинский
 window.I18N = {
   ru: {
+    updDownloading: 'Скачиваю обновление {v} · {p}%', updDownloadingHint: 'Новая версия качается в фоне — можно продолжать работать', updReadyShort: 'Обновление {v} готово — установить',
     xGo: 'Экспортировать…',
     xLayers: 'Картинки и текст · музыка',
     xFormat: 'Формат',
@@ -130,6 +131,7 @@ window.I18N = {
   },
 
   en: {
+    updDownloading: 'Downloading update {v} · {p}%', updDownloadingHint: 'The new version downloads in the background — keep working', updReadyShort: 'Update {v} ready — install',
     xGo: 'Export…',
     xLayers: 'Images & text · music',
     xFormat: 'Format',
@@ -259,6 +261,7 @@ window.I18N = {
   },
 
   uk: {
+    updDownloading: 'Завантажую оновлення {v} · {p}%', updDownloadingHint: 'Нова версія завантажується у фоні — можна працювати далі', updReadyShort: 'Оновлення {v} готове — встановити',
     xGo: 'Експортувати…',
     xLayers: 'Картинки й текст · музика',
     xFormat: 'Формат',

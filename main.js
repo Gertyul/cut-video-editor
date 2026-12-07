@@ -669,15 +669,31 @@ ipcMain.handle('proj-forget', wrap(async src => {
 
 // ---------- автообновление ----------
 // Программа сама проверяет релизы на GitHub, тихо качает новую версию и предлагает перезапуститься.
-function sendUpdate(data) { if (win && !win.isDestroyed()) win.webContents.send('update', data); }
+let updateState = null;
+function sendUpdate(data) {
+  updateState = data;
+  if (win && !win.isDestroyed()) win.webContents.send('update', data);
+}
 let updateReady = null;
 function setupUpdates() {
   if (!app.isPackaged || process.env.CUT_SELFTEST) return;
+  // журнал обновлений: %APPDATA%\Cut\logs\updater.log — пригодится, если что-то пойдёт не так
+  const logFile = path.join(app.getPath('userData'), 'logs', 'updater.log');
+  const write = (lvl, a) => {
+    try {
+      fs.mkdirSync(path.dirname(logFile), { recursive: true });
+      if (fs.existsSync(logFile) && fs.statSync(logFile).size > 512 * 1024) fs.rmSync(logFile);
+      fs.appendFileSync(logFile, `${new Date().toISOString()} [${lvl}] ${a.map(x => (x && x.stack) || String(x)).join(' ')}\n`);
+    } catch {}
+  };
+  autoUpdater.logger = { info: (...a) => write('info', a), warn: (...a) => write('warn', a), error: (...a) => write('error', a), debug: () => {} };
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on('update-available', i => sendUpdate({ state: 'downloading', version: i.version }));
+  let pending = null;
+  autoUpdater.on('update-available', i => { pending = i.version; sendUpdate({ state: 'downloading', version: i.version, p: 0 }); });
+  autoUpdater.on('download-progress', pr => sendUpdate({ state: 'downloading', version: pending, p: (pr.percent || 0) / 100, bps: pr.bytesPerSecond || 0 }));
   autoUpdater.on('update-downloaded', i => { updateReady = i.version; sendUpdate({ state: 'ready', version: i.version }); });
-  autoUpdater.on('error', e => console.log('[update]', e && e.message));
+  autoUpdater.on('error', e => { write('error', [e]); if (updateState && updateState.state === 'downloading') sendUpdate(null); });
   const check = () => autoUpdater.checkForUpdates().catch(() => {});
   setTimeout(check, 4000);
   setInterval(check, 2 * 60 * 60 * 1000);
@@ -692,7 +708,7 @@ function updateYtdlp() {
   const pr = spawn(ytdlpPath, ['-U'], { windowsHide: true });
   pr.on('error', () => {});
 }
-ipcMain.handle('update-state', () => (updateReady ? { state: 'ready', version: updateReady } : null));
+ipcMain.handle('update-state', () => (updateReady ? { state: 'ready', version: updateReady } : updateState));
 ipcMain.handle('update-install', () => { setImmediate(() => autoUpdater.quitAndInstall(false, true)); return true; });
 ipcMain.handle('app-version', () => app.getVersion());
 
@@ -892,6 +908,11 @@ function selfTest(dir) {
       await mouse(gx, gy, gx, gy);
       log('show track again: hidden=' + await js('!!S.overlays[0].hidden'));
     }
+    await js(`handleUpdate({state:'downloading',version:'9.9.9',p:0.45})`); await wait(500); await shot('16-update-progress.png');
+    log('update progress: ' + await js(`document.querySelector('#updInfo').textContent`));
+    await js(`handleUpdate({state:'ready',version:'9.9.9'})`); await wait(300);
+    log('update ready: ' + await js(`document.querySelector('#updInfo').textContent + ' btn=' + document.querySelector('#btnUpdate').classList.contains('show')`));
+    await js(`document.querySelector('#updInfo').classList.remove('show','ready');document.querySelector('#btnUpdate').classList.remove('show');document.querySelector('#toast').classList.remove('show','act')`);
     await js('openExport()'); await wait(500); await shot('14-export.png');
     log('export dialog: ' + await js(`[...document.querySelectorAll('#xRes button')].map(b=>b.textContent).join(' | ')`));
     await js(`document.querySelector('#xCancel').click()`);
@@ -961,6 +982,8 @@ else {
     const f = argFile(argv);
     if (f) win.webContents.send('open-path', f);
   });
+  // тот же идентификатор, что у ярлыков установщика: Windows связывает окно с ярлыком в «Пуске» и на панели задач
+  if (process.platform === 'win32') app.setAppUserModelId('app.cut.editor');
   app.whenReady().then(() => { registerMedia(); createWindow(); setupUpdates(); });
   app.on('window-all-closed', () => {
     for (const p of procs) killTree(p);
